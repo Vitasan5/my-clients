@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#7256a3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Мои клиенты">
+<title>Мои клиенты</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:#ede6fa;color:#1d1c1f}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{max-width:700px;margin:0 auto;min-height:100vh;background:#fff}
+.header{background:#7256a3;color:#fff;padding:18px 16px;position:sticky;top:0;z-index:20}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:21px;font-weight:700}.header-subtitle{font-size:12px;opacity:.8;margin-top:3px}
+.content{padding:16px;padding-bottom:90px}.page{display:none}.page.active{display:block}
+h2{margin:5px 0 16px;font-size:22px}h3{margin:0 0 12px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat-card{border-radius:16px;padding:17px;min-height:100px;border:1px solid #eee;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stat-title{font-size:14px;color:#666}.stat-number{font-size:30px;font-weight:700;margin-top:8px}
+.stat-card.work{border-left:6px solid #f1c40f}.stat-card.done{border-left:6px solid #2eae60}
+.stat-card.cancel{border-left:6px solid #e74c3c}.stat-card.all{border-left:6px solid #7256a3}
+.finance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.finance-card{background:#f7f4fc;border-radius:16px;padding:16px}.finance-title{color:#666;font-size:13px}
+.finance-value{font-size:22px;font-weight:700;margin-top:6px}
+.today-card{margin-top:16px;background:#7256a3;color:#fff;border-radius:18px;padding:18px}
+.today-card-title{font-size:19px;font-weight:700}.today-card-info{margin-top:6px;opacity:.9}
+.today-list{margin-top:14px}.today-item{background:rgba(255,255,255,.15);padding:10px;border-radius:10px;margin-top:7px}
+.today-empty{opacity:.8;margin-top:12px}
+.big-button{width:100%;border:none;border-radius:14px;padding:15px;background:#7256a3;color:#fff;font-weight:700;margin-top:12px}
+.secondary-button{width:100%;border:1px solid #ddd;border-radius:14px;padding:14px;background:#fff;color:#333;font-weight:600;margin-top:10px}
+.search{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px;outline:none}
+.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px}
+.filter-button{white-space:nowrap;border:1px solid #ddd;background:#fff;border-radius:20px;padding:8px 13px}
+.filter-button.active{background:#7256a3;color:#fff;border-color:#7256a3}
+.order-card{border:1px solid #e5e5e5;border-radius:16px;padding:15px;margin-top:10px;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.04)}
+.order-card.work{border-left:6px solid #f1c40f}.order-card.done{border-left:6px solid #2eae60}.order-card.cancel{border-left:6px solid #e74c3c}
+.order-top{display:flex;justify-content:space-between;gap:10px}.order-name{font-weight:700;font-size:17px}
+.status{padding:5px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.status.work{background:#fff3b0;color:#806600}.status.done{background:#d8f5e3;color:#18733c}.status.cancel{background:#ffdede;color:#a52c2c}
+.order-info{margin-top:9px;color:#555;font-size:14px;line-height:1.5}.order-price{font-weight:700;margin-top:10px;font-size:17px}
+.order-actions{display:flex;gap:8px;margin-top:12px}.small-button{flex:1;border:1px solid #ddd;background:#fff;border-radius:10px;padding:9px}
+.empty{text-align:center;color:#777;padding:35px 10px}
+.form-group{margin-bottom:13px}.form-group label{display:block;font-size:13px;color:#666;margin-bottom:5px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:13px;border:1px solid #ddd;border-radius:11px;background:#fff;outline:none}
+.form-group textarea{min-height:90px;resize:vertical}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.save-button{width:100%;padding:15px;background:#7256a3;color:#fff;border:none;border-radius:13px;font-weight:700;margin-top:5px}
+.cancel-button{width:100%;padding:13px;background:#fff;border:1px solid #ddd;border-radius:13px;margin-top:8px}
+.calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calendar-header button{border:none;background:#f1edf8;border-radius:10px;width:40px;height:40px}
+.calendar-title{font-weight:700}.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.weekday{text-align:center;font-size:11px;color:#777;padding:7px 0}
+.day{min-height:48px;padding:5px;border:1px solid #eee;text-align:center;position:relative;cursor:pointer}
+.day-number{font-size:13px}.day.other{color:#bbb}.day.today{background:#f1ecfa;font-weight:700}.day.selected{background:#7256a3;color:#fff}
+.day.has-events::after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;background:#e10600;border-radius:50%}
+.selected-date{margin-top:16px;font-size:18px;font-weight:700}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:700px;margin:auto;background:#fff;border-top:1px solid #ddd;display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+.nav-button{border:none;background:#fff;padding:10px 4px 9px;font-size:11px;color:#666}.nav-icon{font-size:21px;display:block;margin-bottom:2px}
+.nav-button.active{color:#7256a3;font-weight:700}.backup-box{background:#f7f4fc;border-radius:16px;padding:16px;margin-bottom:12px}
+.backup-box p{color:#666;font-size:14px;line-height:1.5}input[type=file]{width:100%;margin-top:10px}
+@media(min-width:701px){body{padding:20px}.app{border-radius:18px;overflow:hidden;box-shadow:0 5px 30px rgba(0,0,0,.08)}.bottom-nav{border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><div class="header-row"><div><div class="header-title">Мои клиенты</div><div class="header-subtitle">Личный сервис заказов</div></div></div></header>
+<main class="content">
+
+<section id="page-home" class="page active">
+<h2>Главная</h2>
+<div class="stats-grid">
+<div class="stat-card all" onclick="showPage('orders')"><div class="stat-title">Все клиенты</div><div class="stat-number" id="statAll">0</div></div>
+<div class="stat-card work" onclick="showPage('orders');setFilter('work')"><div class="stat-title">В работе</div><div class="stat-number" id="statWork">0</div></div>
+<div class="stat-card done" onclick="showPage('orders');setFilter('done')"><div class="stat-title">Выполнены</div><div class="stat-number" id="statDone">0</div></div>
+<div class="stat-card cancel" onclick="showPage('orders');setFilter('cancel')"><div class="stat-title">Отменены</div><div class="stat-number" id="statCancel">0</div></div>
+</div>
+<div class="finance-grid">
+<div class="finance-card"><div class="finance-title">Выручка за месяц</div><div class="finance-value" id="monthTotal">0 ₽</div></div>
+<div class="finance-card"><div class="finance-title">Общая выручка</div><div class="finance-value" id="allTotal">0 ₽</div></div>
+</div>
+<div class="today-card" onclick="showPage('planner')">
+<div class="today-card-title">📅 Сегодня</div><div class="today-card-info" id="todayInfo">Записей нет</div><div class="today-list" id="todayList"></div>
+</div>
+<button class="big-button" onclick="openNewOrder()">＋ Новый заказ</button>
+<button class="secondary-button" onclick="showPage('planner')">📅 Открыть ежедневник</button>
+</section>
+
+<section id="page-orders" class="page">
+<h2>Клиенты</h2>
+<input id="searchInput" class="search" placeholder="Поиск клиента, контакта или услуги..." oninput="renderOrders()">
+<div class="filters">
+<button class="filter-button active" id="filter-all" onclick="setFilter('all')">Все</button>
+<button class="filter-button" id="filter-work" onclick="setFilter('work')">🟨 В работе</button>
+<button class="filter-button" id="filter-done" onclick="setFilter('done')">🟩 Выполнены</button>
+<button class="filter-button" id="filter-cancel" onclick="setFilter('cancel')">🟥 Отмена</button>
+</div>
+<div id="ordersList"></div>
+</section>
+
+<section id="page-new-order" class="page">
+<h2 id="formTitle">Новый заказ</h2><input type="hidden" id="editId">
+<div class="form-group"><label>Клиент</label><input id="clientName" placeholder="Имя клиента"></div>
+<div class="form-group"><label>Контакт</label><input id="clientContact" placeholder="Телефон, Telegram и т.д."></div>
+<div class="form-group"><label>Услуга</label><input id="service" placeholder="Какая услуга"></div>
+<div class="form-group"><label>Цена</label><input id="price" type="number" min="0" step="1" placeholder="0"></div>
+<div class="form-group"><label>Статус</label><select id="status"><option value="work">В работе</option><option value="done">Выполнен</option><option value="cancel">Отмена</option></select></div>
+<div class="form-row"><div class="form-group"><label>Дата</label><input id="orderDate" type="date"></div><div class="form-group"><label>Время</label><input id="orderTime" type="time"></div></div>
+<div class="form-group"><label>Комментарий</label><textarea id="comment" placeholder="Дополнительная информация"></textarea></div>
+<button class="save-button" onclick="saveOrder()">Сохранить</button>
+<button class="cancel-button" onclick="showPage('orders')">Отмена</button>
+</section>
+
+<section id="page-planner" class="page">
+<h2>Ежедневник</h2>
+<div class="calendar-header"><button onclick="changeMonth(-1)">‹</button><div class="calendar-title" id="calendarTitle"></div><button onclick="changeMonth(1)">›</button></div>
+<div class="weekdays"><div class="weekday">Пн</div><div class="weekday">Вт</div><div class="weekday">Ср</div><div class="weekday">Чт</div><div class="weekday">Пт</div><div class="weekday">Сб</div><div class="weekday">Вс</div></div>
+<div class="calendar-grid" id="calendarGrid"></div>
+<div class="selected-date" id="selectedDateTitle"></div>
+<div id="selectedDayOrders"></div>
+<button class="big-button" onclick="newOrderForSelectedDate()">＋ Записать клиента</button>
+</section>
+
+<section id="page-backup" class="page">
+<h2>Резервная копия</h2>
+<div class="backup-box"><h3>Скачать данные</h3><p>Сохраните резервную копию всех клиентов и заказов в файл на телефоне.</p><button class="big-button" onclick="downloadBackup()">⬇ Скачать резервную копию</button></div>
+<div class="backup-box"><h3>Восстановить данные</h3><p>Выберите ранее сохранённый файл резервной копии. Текущие данные будут заменены данными из файла.</p><input type="file" id="backupFile" accept=".json,application/json" onchange="restoreBackup(event)"></div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+<button class="nav-button active" id="nav-home" onclick="showPage('home')"><span class="nav-icon">⌂</span>Главная</button>
+<button class="nav-button" id="nav-orders" onclick="showPage('orders')"><span class="nav-icon">👥</span>Клиенты</button>
+<button class="nav-button" id="nav-planner" onclick="showPage('planner')"><span class="nav-icon">📅</span>Ежедневник</button>
+<button class="nav-button" id="nav-backup" onclick="showPage('backup')"><span class="nav-icon">💾</span>Копия</button>
+</nav>
+</div>
+
+<script>
+const STORAGE_KEY="my_clients_app_data_v1";
+let orders=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+let currentFilter="all";
+let calendarDate=new Date();
+let selectedDate=new Date();
+
+function saveData(){localStorage.setItem(STORAGE_KEY,JSON.stringify(orders))}
+function showPage(page){
+document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+const pageElement=document.getElementById("page-"+page);if(pageElement)pageElement.classList.add("active");
+document.querySelectorAll(".nav-button").forEach(el=>el.classList.remove("active"));
+const nav=document.getElementById("nav-"+page);if(nav)nav.classList.add("active");
+if(page==="home")updateDashboard();
+if(page==="orders")renderOrders();
+if(page==="planner"){renderCalendar();renderSelectedDay()}
+window.scrollTo(0,0);
+}
+function updateDashboard(){
+const all=orders.length,work=orders.filter(o=>o.status==="work").length,done=orders.filter(o=>o.status==="done").length,cancel=orders.filter(o=>o.status==="cancel").length;
+document.getElementById("statAll").textContent=all;document.getElementById("statWork").textContent=work;document.getElementById("statDone").textContent=done;document.getElementById("statCancel").textContent=cancel;
+const completed=orders.filter(o=>o.status==="done"),total=completed.reduce((sum,o)=>sum+Number(o.price||0),0),now=new Date(),month=now.getMonth(),year=now.getFullYear();
+const monthTotal=completed.filter(o=>{const d=new Date(o.createdAt);return d.getMonth()===month&&d.getFullYear()===year}).reduce((sum,o)=>sum+Number(o.price||0),0);
+document.getElementById("allTotal").textContent=formatMoney(total);document.getElementById("monthTotal").textContent=formatMoney(monthTotal);renderToday();
+}
+function getDateString(date){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`}
+function renderToday(){
+const today=getDateString(new Date()),todayOrders=orders.filter(o=>o.date===today).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+document.getElementById("todayInfo").textContent=todayOrders.length?`${todayOrders.length} записей на сегодня`:"Записей на сегодня нет";
+const list=document.getElementById("todayList");
+if(!todayOrders.length){list.innerHTML=`<div class="today-empty">Нажмите здесь, чтобы открыть ежедневник</div>`;return}
+list.innerHTML=todayOrders.slice(0,4).map(o=>`<div class="today-item"><b>${escapeHtml(o.time||"Без времени")}</b> — ${escapeHtml(o.clientName)}<br><small>${escapeHtml(o.service||"")}</small></div>`).join("");
+}
+function setFilter(filter){
+currentFilter=filter;document.querySelectorAll(".filter-button").forEach(button=>button.classList.remove("active"));
+const active=document.getElementById("filter-"+filter);if(active)active.classList.add("active");renderOrders();
+}
+function renderOrders(){
+const list=document.getElementById("ordersList"),search=(document.getElementById("searchInput")?.value||"").toLowerCase().trim();
+let filtered=[...orders];
+if(currentFilter!=="all")filtered=filtered.filter(o=>o.status===currentFilter);
+if(search)filtered=filtered.filter(o=>[o.clientName,o.contact,o.service,o.comment].join(" ").toLowerCase().includes(search));
+filtered.sort((a,b)=>{const da=`${a.date||""} ${a.time||""}`,db=`${b.date||""} ${b.time||""}`;return db.localeCompare(da)});
+if(!filtered.length){list.innerHTML=`<div class="empty">Заказов пока нет</div>`;return}
+list.innerHTML=filtered.map(o=>{const statusText={work:"В работе",done:"Выполнен",cancel:"Отмена"}[o.status];return `<div class="order-card ${o.status}"><div class="order-top"><div class="order-name">${escapeHtml(o.clientName)}</div><div class="status ${o.status}">${statusText}</div></div><div class="order-info">${o.contact?"📞 "+escapeHtml(o.contact)+"<br>":""}${o.service?"🔹 "+escapeHtml(o.service)+"<br>":""}${o.date?"📅 "+formatDate(o.date)+(o.time?" "+o.time:"")+"<br>":""}${o.comment?"💬 "+escapeHtml(o.comment):""}</div><div class="order-price">${formatMoney(o.price)}</div><div class="order-actions"><button class="small-button" onclick="editOrder('${o.id}')">Изменить</button><button class="small-button" onclick="deleteOrder('${o.id}')">Удалить</button></div></div>`}).join("");
+}
+function openNewOrder(){
+document.getElementById("formTitle").textContent="Новый заказ";document.getElementById("editId").value="";
+document.getElementById("clientName").value="";document.getElementById("clientContact").value="";document.getElementById("service").value="";
+document.getElementById("price").value="";document.getElementById("status").value="work";document.getElementById("orderDate").value=getDateString(new Date());
+document.getElementById("orderTime").value="";document.getElementById("comment").value="";showPage("new-order");
+}
+function editOrder(id){
+const order=orders.find(o=>o.id===id);if(!order)return;
+document.getElementById("formTitle").textContent="Изменить заказ";document.getElementById("editId").value=order.id;
+document.getElementById("clientName").value=order.clientName||"";document.getElementById("clientContact").value=order.contact||"";
+document.getElementById("service").value=order.service||"";document.getElementById("price").value=order.price||"";
+document.getElementById("status").value=order.status||"work";document.getElementById("orderDate").value=order.date||"";
+document.getElementById("orderTime").value=order.time||"";document.getElementById("comment").value=order.comment||"";showPage("new-order");
+}
+function saveOrder(){
+const clientName=document.getElementById("clientName").value.trim();if(!clientName){alert("Введите имя клиента");return}
+const editId=document.getElementById("editId").value;
+const data={clientName,contact:document.getElementById("clientContact").value.trim(),service:document.getElementById("service").value.trim(),price:Number(document.getElementById("price").value||0),status:document.getElementById("status").value,date:document.getElementById("orderDate").value,time:document.getElementById("orderTime").value,comment:document.getElementById("comment").value.trim()};
+if(editId){const index=orders.findIndex(o=>o.id===editId);if(index!==-1)orders[index]={...orders[index],...data}}else orders.push({id:Date.now().toString(),...data,createdAt:new Date().toISOString()});
+saveData();updateDashboard();showPage("orders");
+}
+function deleteOrder(id){if(!confirm("Удалить этот заказ?"))return;orders=orders.filter(o=>o.id!==id);saveData();updateDashboard();renderOrders()}
+function renderCalendar(){
+const year=calendarDate.getFullYear(),month=calendarDate.getMonth(),monthNames=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+document.getElementById("calendarTitle").textContent=`${monthNames[month]} ${year}`;
+const grid=document.getElementById("calendarGrid");grid.innerHTML="";
+const firstDay=new Date(year,month,1);let startDay=firstDay.getDay();startDay=startDay===0?6:startDay-1;
+const daysInMonth=new Date(year,month+1,0).getDate(),previousDays=new Date(year,month,0).getDate(),totalCells=Math.ceil((startDay+daysInMonth)/7)*7;
+const todayString=getDateString(new Date()),selectedString=getDateString(selectedDate);
+for(let i=0;i<totalCells;i++){
+let dayNumber,date,other=false;
+if(i<startDay){dayNumber=previousDays-startDay+i+1;date=new Date(year,month-1,dayNumber);other=true}
+else if(i>=startDay+daysInMonth){dayNumber=i-startDay-daysInMonth+1;date=new Date(year,month+1,dayNumber);other=true}
+else{dayNumber=i-startDay+1;date=new Date(year,month,dayNumber)}
+const dateString=getDateString(date),hasEvents=orders.some(o=>o.date===dateString),div=document.createElement("div");
+div.className="day";if(other)div.classList.add("other");if(dateString===todayString)div.classList.add("today");if(dateString===selectedString)div.classList.add("selected");if(hasEvents)div.classList.add("has-events");
+div.innerHTML=`<div class="day-number">${dayNumber}</div>`;div.onclick=function(){selectedDate=new Date(date);renderCalendar();renderSelectedDay()};grid.appendChild(div);
+}}
+function changeMonth(direction){calendarDate.setMonth(calendarDate.getMonth()+direction);renderCalendar()}
+function renderSelectedDay(){
+const dateString=getDateString(selectedDate);document.getElementById("selectedDateTitle").textContent=formatDate(dateString);
+const list=document.getElementById("selectedDayOrders"),dayOrders=orders.filter(o=>o.date===dateString).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+if(!dayOrders.length){list.innerHTML=`<div class="empty">На этот день записей нет</div>`;return}
+list.innerHTML=dayOrders.map(o=>{const statusText={work:"В работе",done:"Выполнен",cancel:"Отмена"}[o.status];return `<div class="order-card ${o.status}"><div class="order-top"><div class="order-name">${escapeHtml(o.time||"Без времени")} · ${escapeHtml(o.clientName)}</div><div class="status ${o.status}">${statusText}</div></div><div class="order-info">${escapeHtml(o.service||"")}${o.contact?"<br>📞 "+escapeHtml(o.contact):""}</div><div class="order-actions"><button class="small-button" onclick="editOrder('${o.id}')">Изменить</button></div></div>`}).join("");
+}
+function newOrderForSelectedDate(){openNewOrder();document.getElementById("orderDate").value=getDateString(selectedDate)}
+function downloadBackup(){
+const backup={app:"Мои клиенты",version:1,date:new Date().toISOString(),orders};
+const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a"),date=new Date().toISOString().slice(0,10);
+a.href=url;a.download=`мои-клиенты-${date}.json`;a.click();URL.revokeObjectURL(url);
+}
+function restoreBackup(event){
+const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();reader.onload=function(e){try{const data=JSON.parse(e.target.result);if(!Array.isArray(data.orders))throw new Error();
+if(!confirm("Восстановить резервную копию? Текущие данные будут заменены."))return;
+orders=data.orders;saveData();updateDashboard();renderOrders();renderCalendar();renderSelectedDay();alert("Резервная копия восстановлена.");
+}catch{alert("Не удалось прочитать файл резервной копии.")}};
+reader.readAsText(file);
+}
+function formatMoney(value){return Number(value||0).toLocaleString("ru-RU")+" ₽"}
+function formatDate(dateString){if(!dateString)return "";const parts=dateString.split("-");return `${parts[2]}.${parts[1]}.${parts[0]}`}
+function escapeHtml(text){return String(text||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+updateDashboard();renderOrders();renderCalendar();renderSelectedDay();
+</script>
+</body>
+</html>
